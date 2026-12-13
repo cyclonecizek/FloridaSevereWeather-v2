@@ -70,3 +70,18 @@ test("verified scores exclude unpaired forecasts", () => {
   assert.equal(scores([[0, 0]]).POD, null);
   assert.equal(scores([]), null);
 });
+
+import { compareIssues } from "../src/trends.js";
+test("SPC changes only retain the latest two unique issues per valid period", () => {
+  let cache = [];
+  for (const issue of [1, 3, 2, 3])
+    cache = compareIssues(cache, { issue, key: "d1cat", until: 5 }, 4);
+  assert.deepEqual(
+    cache.map((r) => r.issue),
+    [3, 2],
+  );
+  assert.equal(
+    compareIssues(cache, { issue: 6, key: "d1cat", until: 10 }, 7).length,
+    1,
+  );
+});

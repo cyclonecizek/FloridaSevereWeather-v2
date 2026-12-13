@@ -97,6 +97,12 @@ function Overview({ a }) {
     setPt([p, k]);
     if (SITES.includes(p)) a.setSite(p.id);
   };
+  useEffect(() => {
+    if (SITES.includes(site) && site.id !== local.id) {
+      if (!regions[region].includes(local)) regionSet("East Central Florida");
+      setPt([local, key]);
+    }
+  }, [S.site]);
   const box = useRef(null),
     m = useRef<any>(null);
   useEffect(() => {
@@ -308,6 +314,28 @@ function Overview({ a }) {
               </button>
             ))}
           </div>
+          {SITES.includes(site) &&
+            S.changes?.[key] &&
+            (() => {
+              const [cur, prev] = S.changes[key],
+                value = (x) =>
+                  !x
+                    ? "Outside contours"
+                    : layer.t === "cat"
+                      ? CAT[x].n
+                      : x + "%";
+              return (
+                <p className="small">
+                  {layer.n} since{" "}
+                  {new Date(prev.issue)
+                    .toISOString()
+                    .slice(5, 16)
+                    .replace("T", " ")}
+                  Z · {value(prev.values[site.id])} →{" "}
+                  {value(cur.values[site.id])}
+                </p>
+              );
+            })()}
           <p className="mute small">
             SPC outlook contours at this point. N/A means unavailable. Outlined
             warnings on the map are current regardless of outlook day.

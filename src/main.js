@@ -1,3 +1,4 @@
+import { capture } from "./trends.js";
 import { setupMap, observations } from "./layers.js";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -433,14 +434,17 @@ async function polygons(url) {
     throw Error("Incomplete geometry");
   return data;
 }
+let outlookGeneration = 0;
 async function loadOutlooks() {
+  const token = ++outlookGeneration,
+    next = {};
   let ok = 0,
     src = "";
   await Promise.all(
     OL.map(async (o) => {
-      delete S.ol[o.k];
+      delete next[o.k];
       try {
-        S.ol[o.k] = await polygons(
+        next[o.k] = await polygons(
           MS +
             o.id +
             "/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
@@ -448,17 +452,20 @@ async function loadOutlooks() {
         ok++;
         src = "NOAA map service";
       } catch (e) {
-        delete S.ol[o.k];
+        delete next[o.k];
         try {
-          S.ol[o.k] = await polygons(SPCO + o.f + ".nolyr.geojson");
+          next[o.k] = await polygons(SPCO + o.f + ".nolyr.geojson");
           ok++;
           src = "SPC GeoJSON";
         } catch (e2) {}
       }
-      if (S.ol[o.k] && !Array.isArray(S.ol[o.k].features))
-        S.ol[o.k].features = [];
+      if (next[o.k] && !Array.isArray(next[o.k].features))
+        next[o.k].features = [];
     }),
   );
+  if (token !== outlookGeneration) return;
+  S.ol = next;
+  S.changes = capture({ store, OL, S, pp, SITES, atPoint });
   feed(
     "SPC outlooks",
     ok === OL.length,
@@ -499,9 +506,12 @@ const shown = () =>
       (!$("#convOnly").checked || isConv(a)) &&
       (!$("#areaOnly").checked || a._ec),
   );
+let alertGeneration = 0;
 async function loadAlerts() {
+  const token = ++alertGeneration;
   try {
     const j = await get("https://api.weather.gov/alerts/active?area=FL");
+    if (token !== alertGeneration) return;
     if (!Array.isArray(j.features)) throw Error("Invalid alerts");
     S.alerts = j.features
       .filter(
@@ -519,6 +529,8 @@ async function loadAlerts() {
         EC().length +
         " in east central Florida",
     );
+    renderAlerts();
+    renderBrief();
     const need = S.alerts.filter(
       (a) => !a.geometry && /Watch/.test(a.properties.event) && isConv(a),
     );
@@ -535,6 +547,7 @@ async function loadAlerts() {
       }),
     );
   } catch (e) {
+    if (token !== alertGeneration) return;
     S.alerts = [];
     feed("NWS alerts", false, e.message);
   }
@@ -2677,6 +2690,7 @@ function route() {
   $$("#tabs a").forEach((a) =>
     a.classList.toggle("on", a.getAttribute("href") === "#" + v),
   );
+  window.scrollTo({ top: 0, behavior: "instant" });
   refreshViews();
   if (v === "live") {
     initMap();

@@ -227,7 +227,7 @@ export function Models({ a }) {
       (r) =>
         r.site === S.site &&
         r.time === t?.toISOString().slice(0, 16) &&
-        r.cycle !== S.refs?.cycle,
+        r.cycle < S.refs?.cycle,
     )
     .at(-1);
   return (
@@ -348,7 +348,8 @@ export function Models({ a }) {
       )}
       <div className="panel mt">
         <h3>What changed?</h3>
-        {prior && at(S.models.refs?.[S.site]?.h || []) ? (
+        {prior &&
+        Number.isFinite(at(S.models.refs?.[S.site]?.h || [])?.cape) ? (
           <p>
             Mean CAPE change since {prior.cycle} for this valid hour ·{" "}
             {num(at(S.models.refs[S.site].h).cape - prior.cape)} J/kg
