@@ -8,7 +8,7 @@ import {
   narrative,
   missing,
 } from "./briefData.js";
-import { draw } from "./briefDraw.js";
+import { BriefCanvas } from "./BriefCanvas.jsx";
 import { run, save, disposeVoice, videoType } from "./briefMedia.js";
 import "./briefing.css";
 let dialog, root;
@@ -122,18 +122,6 @@ function Studio({ api, opened }) {
     };
   }, [busy]);
   const number = enabled.indexOf(s);
-  useEffect(() => {
-    if (show) return;
-    const render = (t) =>
-      draw(canvas.current, deck, s, number, enabled.length, t);
-    render(1);
-    if (busy || (!s.frames?.length && !(s.custom?.length > 1))) return;
-    let frame = 0;
-    const timer = setInterval(() => {
-      if (dialog.open) render((++frame % 60) / 60);
-    }, 170);
-    return () => clearInterval(timer);
-  }, [deck, index, show, opened, busy]);
   async function play(mode) {
     if (busy) return;
     const ac = (controller.current = new AbortController());
@@ -183,6 +171,9 @@ function Studio({ api, opened }) {
       }
       patch({
         custom: frames,
+        marks: [],
+        frameLabels: {},
+        backup: s.backup ?? { marks: s.marks, auto: s.auto },
         original: s.original ?? s.source,
         source: "Forecaster graphic   •   Add source and valid time",
       });
@@ -289,7 +280,18 @@ function Studio({ api, opened }) {
           </button>
         </fieldset>
         <div className="br-preview">
-          <canvas width="1280" height="720" ref={canvas} aria-label={s.title} />
+          <BriefCanvas
+            key={[deck.now, index, s.custom?.length || 0, opened].join("-")}
+            canvas={canvas}
+            deck={deck}
+            s={s}
+            number={number}
+            total={enabled.length}
+            show={show}
+            opened={opened}
+            busy={busy}
+            patch={patch}
+          />
           <div className="br-actions">
             {!busy ? (
               <>
@@ -324,7 +326,9 @@ function Studio({ api, opened }) {
             )}
             <span role="status">
               {message ||
-                (!busy && pending ? "Fetching radar and rainfall…" : "")}
+                (!busy && pending
+                  ? "Fetching radar, fronts, cells and rainfall…"
+                  : "")}
             </span>
           </div>
           <div className="br-tips">
@@ -475,7 +479,17 @@ function Studio({ api, opened }) {
             />
           </label>
           {s.custom && (
-            <button onClick={() => patch({ custom: null, source: s.original })}>
+            <button
+              onClick={() =>
+                patch({
+                  custom: null,
+                  source: s.original,
+                  frameLabels: {},
+                  ...s.backup,
+                  backup: null,
+                })
+              }
+            >
               Restore layout
             </button>
           )}

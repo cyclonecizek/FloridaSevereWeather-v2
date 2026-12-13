@@ -13,6 +13,12 @@ Experimental forecast analysis only. Always check official warnings. Missing fee
 3. Choose slides, move them, edit takeaways and adjust the suggested narration. Use the optional forecaster notes slide for your coordination plan. To add simulated reflectivity, flood outlooks or other graphics, add a slide and select one PNG/JPEG or up to 24 images in filename order. Enter the source and forecast valid times. Edits and images remain in this tab until you reload or replace the draft.
 4. Preview a slide, play the deck or export a 1280 × 720 video. Kokoro generates speech locally in a worker. First use downloads approximately 115 MB of runtime and model assets from Hugging Face and jsDelivr. Select No voice for timed silent clips. Keep the tab visible during recording. Video format depends on browser support for MediaRecorder (MP4 or WebM). Individual PNGs and the narration script can be saved separately.
 
+### Fronts and individual cells
+
+The observed radar slide uses the [WPC high-resolution surface analysis](https://www.wpc.ncep.noaa.gov/html/read_coded_bull_hr.shtml) and [NEXRAD storm attributes](https://mesonet.agron.iastate.edu/geojson/nexrad_attr.py?help) via Iowa Environmental Mesonet. The WPC overlay is a single analysis, up to six hours old, with its own time. Review front positions and symbol orientation against the latest surface chart. The editor selects up to three separated echoes per frame with a reported peak of at least 35 dBZ within six minutes of the approximate frame time. Selection favors higher peaks. Rings and peak values do not establish rotation, storm severity or a forecast track. A missing ring does not rule out a storm.
+
+Choose **Annotate map** to pause the loop. Select a frame, trace a front, tap a pressure center, drag an arrow or drag from a cell center to size its ring. **Flip front** switches the last front’s symbol side. **This frame** keeps the new marks local to one frame. **All frames** repeats them at fixed positions. For a simulated radar loop, upload frames on a separate slide, enter each frame’s valid time and draw the forecast features there. Automatic observed layers never carry over to uploaded graphics. Review your narration after editing.
+
 ## Deploy
 
 1. In [Settings → Pages](https://github.com/cyclonecizek/FloridaSevereWeather-v2/settings/pages), choose **GitHub Actions** under Build and deployment → Source. There is no need to add a suggested starter workflow.

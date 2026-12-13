@@ -1,3 +1,4 @@
+import { weatherLayers, radarCopy } from "./briefWeather.js";
 import { time } from "./trends.js";
 const hour = 3600000;
 export function et(t, detail = "stamp") {
@@ -454,8 +455,10 @@ export async function getRain({ site, now }, signal) {
   return rainfall((await (await request(url, signal)).json()).properties, now);
 }
 export async function getRadar({ bounds, now }, signal) {
+  const minutes = [25, 20, 15, 10, 5, 0];
+  const layers = weatherLayers(bounds, now, minutes, signal);
   const frames = await Promise.allSettled(
-    [25, 20, 15, 10, 5, 0].map(async (m) => {
+    minutes.map(async (m, i) => {
       const layer =
         "nexrad-n0q" + (m ? "-m" + String(m).padStart(2, "0") + "m" : "");
       const url =
@@ -467,23 +470,20 @@ export async function getRadar({ bounds, now }, signal) {
       const img = await createImageBitmap(
         await (await request(url, signal)).blob(),
       );
-      return { img, label: m ? m + " MIN AGO" : "LATEST" };
+      return { img, i, label: m ? m + " MIN AGO" : "LATEST" };
     }),
   );
   const good = frames
     .filter((f) => f.status === "fulfilled")
     .map((f) => f.value);
   if (!good.length) return null;
+  const { analysis, echoes } = await layers;
+  for (const f of good) f.cells = echoes[f.i];
   return {
     frames: good,
-    auto: "Here are the latest radar observations. The marker shows the selected site. Check the current radar and warnings for any changes since this briefing was prepared.",
-    rows: [
-      [
-        "Observations",
-        good.length + " of 6 frames retrieved at " + et(now, "time") + " ET.",
-      ],
-      ["Timing", "Frame times are approximate. This is not a forecast."],
-      ["Next check", "Review the latest radar and warnings before briefing."],
-    ],
+    analysis,
+    ...radarCopy(good, analysis, et),
+    source:
+      "IEM   •   NEXRAD composite and storm attributes   /   WPC surface analysis",
   };
 }

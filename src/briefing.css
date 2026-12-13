@@ -232,3 +232,75 @@ body:has(.briefStudio[open]) {
 .br-stage .br-actions button {
   color: var(--ink);
 }
+.br-draw {
+  touch-action: none;
+  cursor: crosshair;
+}
+.br-marks {
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 13px;
+}
+.br-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.br-toolbar:not(:first-child) {
+  margin-top: 9px;
+}
+.br-toolbar button,
+.br-toolbar select,
+.br-toolbar input[type="text"] {
+  padding: 6px 9px;
+}
+.br-toolbar input[type="range"] {
+  min-width: 68px;
+  flex: 1;
+}
+.br-toolbar input[type="text"] {
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  max-width: 100%;
+}
+.br-toolbar label {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  cursor: pointer;
+}
+.br-toolbar input {
+  accent-color: var(--accent);
+}
+.br-toolbar .br-edit {
+  color: var(--accent);
+  font-weight: bold;
+  border-color: var(--accent);
+  margin-right: 4px;
+}
+.br-toolbar button[aria-pressed="true"] {
+  background: #53e1c5;
+  color: #061623;
+}
+.br-info {
+  color: var(--mute);
+  font-size: 12px;
+  margin-top: 7px;
+}
+@media (max-width: 600px) {
+  .br-toolbar button {
+    min-height: 35px;
+  }
+  .br-marks {
+    padding: 8px;
+  }
+  .br-toolbar {
+    gap: 4px;
+  }
+}

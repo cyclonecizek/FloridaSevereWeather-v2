@@ -1,3 +1,4 @@
+import { drawMarks, frameBox, frameIndex } from "./briefMarks.js";
 import { et, missing } from "./briefData.js";
 const white = "#edf6ff",
   gold = "#ffc65c",
@@ -6,7 +7,15 @@ const white = "#edf6ff",
   line = "#294457",
   night = "#061624";
 const pad = (n) => String(n).padStart(2, "0");
-export function draw(canvas, deck, s, index, total, progress = 1) {
+export function draw(
+  canvas,
+  deck,
+  s,
+  index,
+  total,
+  progress = 1,
+  frameNo = frameIndex(s, progress),
+) {
   const c = canvas.getContext("2d");
   function rect(x, y, w, h, color) {
     c.fillStyle = color;
@@ -60,6 +69,7 @@ export function draw(canvas, deck, s, index, total, progress = 1) {
       );
   }
   const { site, CAT, days } = deck;
+  const mapLabels = [];
   function map(x, y, w, h, d, radar = false) {
     const [west, south, east, north] = deck.bounds;
     const X = (lon) => x + (w * (lon - west)) / (east - west),
@@ -97,13 +107,7 @@ export function draw(canvas, deck, s, index, total, progress = 1) {
       shape(county.geometry, "#233e50", "#557083");
     for (const p of d?.polys || [])
       if (CAT[p.v]) shape(p.geometry, CAT[p.v].c, CAT[p.v].c, 0.73);
-    const frame =
-      radar &&
-      s.frames[
-        progress >= 1
-          ? s.frames.length - 1
-          : Math.floor(progress * 3 * s.frames.length) % s.frames.length
-      ];
+    const frame = radar && s.frames[frameNo];
     if (frame) c.drawImage(frame.img, x, y, w, h);
     const sx = X(site.lon),
       sy = Y(site.lat);
@@ -113,6 +117,8 @@ export function draw(canvas, deck, s, index, total, progress = 1) {
       c.strokeStyle = night;
       c.textAlign = "left";
       c.textBaseline = "middle";
+      const width = c.measureText(str).width;
+      mapLabels.push([lx - x + width / 2, ly - y, width]);
       c.strokeText(str, lx, ly);
       text(str, lx, ly, sz, color, 200, true);
     };
@@ -190,27 +196,47 @@ export function draw(canvas, deck, s, index, total, progress = 1) {
       );
     }
     if (w > 500) {
-      const t = radar
-        ? "OBSERVED    /    " + (frame ? frame.label : "NO FRAMES")
-        : "SPC    /    DAY " +
-          (s.day + 1) +
-          (d ? "    /    " + et(d.start, "date").toUpperCase() : "");
+      if (radar) {
+        const stamp =
+          s.analysis && !s.hideFronts ? "WPC " + et(s.analysis.at) + " ET" : "";
+        text(
+          "OBSERVED   /   " + (frame?.label || "NO FRAMES"),
+          x,
+          y + h + 27,
+          18,
+          cyan,
+          255,
+          true,
+        );
+        text(stamp, x + 260, y + h + 27, 16, mute, 230);
+        text(
+          s.hideCells
+            ? ""
+            : frame?.cells == null
+              ? "Cells unavailable"
+              : frame.cells.length
+                ? "NEXRAD · ≥35 dBZ"
+                : "No cells selected",
+          x + w,
+          y + h + 27,
+          16,
+          gold,
+          196,
+          true,
+          "right",
+        );
+        return;
+      }
+      const t =
+        "SPC    /    DAY " +
+        (s.day + 1) +
+        (d ? "    /    " + et(d.start, "date").toUpperCase() : "");
       rect(x + 14, y + 14, 315, 38, night);
       text(t, x + 28, y + 34, 18, cyan, 287, true);
-      if (!radar)
-        CAT.slice(1).forEach((cat, i) => {
-          rect(x + i * 116, y + h + 18, 14, 14, cat.c);
-          text(cat.a, x + i * 116 + 22, y + h + 26, 17, mute, 88, true);
-        });
-      else
-        text(
-          "NEXRAD composite    /    Observed reflectivity    •    Approximate frame times",
-          x,
-          y + h + 26,
-          18,
-          mute,
-          w,
-        );
+      CAT.slice(1).forEach((cat, i) => {
+        rect(x + i * 116, y + h + 18, 14, 14, cat.c);
+        text(cat.a, x + i * 116 + 22, y + h + 26, 17, mute, 88, true);
+      });
     }
   }
   function chart() {
@@ -341,24 +367,11 @@ export function draw(canvas, deck, s, index, total, progress = 1) {
     });
   } else {
     if (s.custom) {
-      const frames = s.custom,
-        f =
-          frames[
-            progress >= 1
-              ? frames.length - 1
-              : Math.floor(progress * frames.length * 2) % frames.length
-          ];
-      const scale = Math.min(694 / f.width, 520 / f.height);
       rect(42, 117, 694, 520, "#102a3c");
-      c.drawImage(
-        f,
-        389 - (f.width * scale) / 2,
-        377 - (f.height * scale) / 2,
-        f.width * scale,
-        f.height * scale,
-      );
+      c.drawImage(s.custom[frameNo], ...frameBox(s, frameNo));
     } else if (s.kind === "chart") chart();
     else map(42, 117, 694, 492, days[s.day], s.kind === "radar");
+    drawMarks(c, s, frameNo, mapLabels);
     text(s.section.toUpperCase(), 775, 139, 20, cyan, 460, true);
     wrap(s.title, 775, 198, 461, 41, 2, white, true);
     if (s.subtitle) text(s.subtitle, 775, 289, 21, mute, 457);
