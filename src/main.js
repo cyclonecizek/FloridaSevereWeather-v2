@@ -2741,6 +2741,30 @@ function init() {
     const on = document.body.classList.toggle("zoomse");
     e.target.setAttribute("aria-pressed", on);
   };
+  $("#bCreate").onclick = async () => {
+    try {
+      const { openBriefing } = await import("./briefing.jsx");
+      openBriefing({
+        S,
+        SITES,
+        CAT,
+        OL,
+        feeds,
+        atPoint,
+        fval,
+        pp,
+        counties,
+        EC,
+        evOf,
+        mName,
+        notes: () => $("#notes").value,
+      });
+    } catch {
+      alert(
+        "Could not load the briefing editor. Reload the page and try again.",
+      );
+    }
+  };
   $("#bPresent").onclick = () => {
     const on = document.body.classList.toggle("present");
     $("#bPresent").textContent = on ? "Exit presentation" : "Present brief";

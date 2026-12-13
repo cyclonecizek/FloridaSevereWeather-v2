@@ -1,6 +1,6 @@
 // Match updates by expiration rather than day number. A rollover must not read
 // like an upgrade or downgrade. Never infer an issuance from a fetch time.
-function time(v) {
+export function time(v) {
   const s = String(v || "");
   if (/^\d{12}$/.test(s))
     return Date.UTC(

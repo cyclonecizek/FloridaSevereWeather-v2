@@ -1,0 +1,234 @@
+body:has(.briefStudio[open]) {
+  overflow: hidden;
+}
+.briefStudio {
+  width: min(97vw, 1760px);
+  max-width: none;
+  height: min(94dvh, 980px);
+  max-height: none;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  overscroll-behavior: contain;
+}
+.briefStudio::backdrop {
+  background: #010913ce;
+}
+.briefStudio > div {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.briefStudio button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.br-head,
+.br-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.br-head {
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.br-head > div {
+  margin-right: auto;
+}
+.br-head small,
+.br-tips {
+  color: var(--mute);
+}
+.br-main {
+  display: grid;
+  grid-template-columns: clamp(183px, 16vw, 260px) 1fr clamp(256px, 23vw, 370px);
+  flex: 1;
+  min-height: 0;
+}
+.br-main fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  overflow: auto;
+  padding: 16px;
+  background: var(--panel);
+}
+.br-main .br-order {
+  padding: 16px 10px;
+  border-right: 1px solid var(--line);
+}
+.br-caption {
+  font-weight: bold;
+  color: var(--accent);
+  margin: 0 4px 13px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.br-order div:has(input) {
+  display: flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 7px;
+  margin-bottom: 3px;
+}
+.br-order input {
+  accent-color: #21baa6;
+  margin: 0 8px 0 0;
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.br-order div button {
+  background: transparent;
+  text-align: left;
+  line-height: 1.3;
+  border: none;
+  flex: 1;
+  padding: 9px 1px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.br-chosen,
+.br-order div:has(input):hover {
+  background: var(--panel2);
+  color: var(--accent);
+}
+.br-order > button {
+  margin-top: 12px;
+  font-size: 13px;
+}
+.br-order .br-add {
+  width: 100%;
+}
+.br-main .br-fields {
+  border-left: 1px solid var(--line);
+}
+.br-fields label {
+  display: block;
+  margin-top: 10px;
+  color: var(--mute);
+  font-size: 13px;
+}
+.br-fields :is(input, textarea) {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 8px;
+  margin-top: 4px;
+  font: 14px/1.4 var(--body);
+  width: 100%;
+  color: var(--ink);
+  border-radius: 5px;
+  resize: vertical;
+}
+.br-preview {
+  padding: clamp(10px, 1.4vw, 28px);
+  min-width: 0;
+  overflow: auto;
+}
+.br-preview canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  box-shadow: 0 10px 25px #0002;
+  outline: 1px solid var(--line);
+}
+.br-actions {
+  margin: 18px 0 12px;
+}
+.br-actions [role="status"] {
+  color: var(--accent);
+}
+.br-actions .br-cta {
+  background: #53e1c5;
+  color: #062526;
+  font-weight: bold;
+  margin-left: auto;
+}
+.br-tips {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.br-tips div {
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.br-tips button {
+  background: none;
+  border: none;
+  color: var(--c1);
+  font-size: 13px;
+  padding: 6px 10px 6px 0;
+  margin-left: 8px;
+}
+@media (max-width: 960px) {
+  .briefStudio {
+    height: 98dvh;
+  }
+  .br-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+  }
+  .br-preview {
+    order: -1;
+    overflow: visible;
+  }
+  .br-main .br-order {
+    max-height: 215px;
+    border-block: 1px solid var(--line);
+  }
+  .br-head {
+    padding: 10px;
+  }
+  .br-head > div {
+    flex-basis: 75%;
+  }
+  .br-head .br-x {
+    order: -1;
+  }
+  .br-actions {
+    margin: 10px 0;
+  }
+  .br-actions > * {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .br-actions .br-cta {
+    margin: 0;
+  }
+}
+.br-stage .br-head,
+.br-stage fieldset,
+.br-stage .br-tips {
+  display: none;
+}
+.br-stage .br-main {
+  display: block;
+}
+.br-stage .br-preview {
+  position: fixed;
+  inset: 0;
+  background: #020c14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  z-index: 3;
+}
+.br-stage canvas {
+  width: min(100vw, calc((100dvh - 85px) * 16 / 9));
+}
+.br-stage .br-actions {
+  color: #edf5fa;
+  justify-content: center;
+}
+.br-stage .br-actions button {
+  color: var(--ink);
+}

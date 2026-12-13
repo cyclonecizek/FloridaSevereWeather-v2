@@ -6,6 +6,13 @@ A Florida severe weather dashboard with a 14-site East Central Florida forecast 
 
 Experimental forecast analysis only. Always check official warnings. Missing feeds, contours and members do not establish absence of a hazard.
 
+## Create a video briefing
+
+1. Let the dashboard feeds load and choose **Create briefing** in the header. Choose a site. The editor takes a snapshot of available workstation guidance and requests recent IEM NEXRAD frames and the NWS point rainfall forecast. **New snapshot** replaces the draft with the current feed values and requests new radar and rain data. Use Refresh all on the dashboard first to reload the underlying feeds.
+2. Check the times, missing-data flags and text before presenting. Review SPC probabilities within 25 miles, the separate regional NWS alert snapshot and the selected model's available gust samples. The rainfall chart uses successive complete six-hour periods, starting with the next period, up to 48 hours. Radar is observed and frame ages are approximate.
+3. Choose slides, move them, edit takeaways and adjust the suggested narration. Use the optional forecaster notes slide for your coordination plan. To add simulated reflectivity, flood outlooks or other graphics, add a slide and select one PNG/JPEG or up to 24 images in filename order. Enter the source and forecast valid times. Edits and images remain in this tab until you reload or replace the draft.
+4. Preview a slide, play the deck or export a 1280 × 720 video. Kokoro generates speech locally in a worker. First use downloads approximately 115 MB of runtime and model assets from Hugging Face and jsDelivr. Select No voice for timed silent clips. Keep the tab visible during recording. Video format depends on browser support for MediaRecorder (MP4 or WebM). Individual PNGs and the narration script can be saved separately.
+
 ## Deploy
 
 1. In [Settings → Pages](https://github.com/cyclonecizek/FloridaSevereWeather-v2/settings/pages), choose **GitHub Actions** under Build and deployment → Source. There is no need to add a suggested starter workflow.
