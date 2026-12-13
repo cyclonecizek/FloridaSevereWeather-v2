@@ -1526,14 +1526,16 @@ const PRODS = {
 };
 const IEMT =
   "https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913";
-const carto = (n) => [
-  "https://basemaps.cartocdn.com/rastertiles/" + n + "/{z}/{x}/{y}{r}.png",
+// Browser basemap key. Only use public CARTO basemap keys here.
+const CARTO_BASEMAP_KEY = "cb1_4mcb_1_ac7cc0264756a5776d9ea703";
+const carto = (style) => [
+  `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(CARTO_BASEMAP_KEY)}`,
   "© OpenStreetMap contributors © CARTO",
 ];
 const BASES = {
   dark: carto("dark_all"),
   light: carto("light_all"),
-  voyager: carto("voyager"),
+  voyager: carto("rastertiles/voyager"),
   osm: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png", "© OpenStreetMap"],
 };
 function initMap() {
@@ -1548,7 +1550,7 @@ function initMap() {
     [26.85, -82.3],
     [29.55, -79.9],
   ]);
-  const setBase = (k) => {
+  const setBase = (k, persist = true) => {
     if (!BASES[k]) k = "dark";
     if (LY.base) map.removeLayer(LY.base);
     let bad = 0;
@@ -1556,16 +1558,19 @@ function initMap() {
       attribution: BASES[k][1],
       maxZoom: 12,
     })
-      .on("tileerror", () => {
-        if (++bad === 4 && k !== "osm") {
+      .on("tileload", (event) => {
+        if (event.target === LY.base) bad = 0;
+      })
+      .on("tileerror", (event) => {
+        if (event.target === LY.base && ++bad === 4 && k !== "osm") {
           feed("CARTO basemap", false, "tiles refused; using OpenStreetMap");
           $("#lBase").value = "osm";
-          setBase("osm");
+          setBase("osm", false);
         }
       })
       .addTo(map)
       .bringToBack();
-    store.set("fl.base", k);
+    if (persist) store.set("fl.base", k);
   };
   $("#lBase").value = store.get("fl.base", "dark");
   setBase($("#lBase").value);
