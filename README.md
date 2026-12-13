@@ -1,0 +1,35 @@
+# Florida Severe Weather Workstation
+
+A Florida severe weather dashboard with a 14-site East Central Florida forecast desk. Built from [FloridaSevereWeather](https://github.com/cyclonecizek/FloridaSevereWeather) with Vite, React, TypeScript/JavaScript, Leaflet, Turf and a Python REFS pipeline.
+
+[Open the deployed site](https://cyclonecizek.github.io/FloridaSevereWeather-v2/) · [Official NWS warnings](https://www.weather.gov/alerts/fl) · [SPC outlooks](https://www.spc.noaa.gov/products/outlook/)
+
+Experimental forecast analysis only. Always check official warnings. Missing feeds, contours and members do not establish absence of a hazard.
+
+## Deploy
+
+1. In [Settings → Pages](https://github.com/cyclonecizek/FloridaSevereWeather-v2/settings/pages), choose **GitHub Actions** under Build and deployment → Source. There is no need to add a suggested starter workflow.
+2. In [Publish workstation](https://github.com/cyclonecizek/FloridaSevereWeather-v2/actions/workflows/pages.yml), select **Run workflow** on main. If the first automatic deployment failed before Pages was enabled, this also retries it.
+3. In [Update REFS](https://github.com/cyclonecizek/FloridaSevereWeather-v2/actions/workflows/refs.yml), select **Run workflow** on main to build the first full ensemble. The other feeds work independently. This job also runs hourly at minute 23. The Pages workflow rebuilds following successful data jobs and pushes to main. The first data build can take tens of minutes and downloads several GB. Use a public repository or check your Actions allowance.
+4. After publication, open Sources and check the retrieval times. Verify the run, available counts and valid times in Models. Inspect the Actions log for missing NOAA fields or data fetch failures.
+
+No personal access token or external API key is needed. Each workflow requests its own permissions. If a push is denied, check Actions policy and any branch rules for the bot. The site deploys from the generated dist directory. Branch-based Pages publishing of the source will not compile the app.
+
+## Development
+
+Use Node 24. Run `npm ci`, `npm test`, `npm run dev` or `npm run build`. The build generates Florida county boundaries from the US Atlas 10m Census county dataset. The application uses relative paths so project Pages works under a subdirectory.
+
+For local data updates use Python 3.12 and run `pip install -r pipeline/requirements.txt`, then `python pipeline/refs.py --inspect` for inventories, `python pipeline/refs.py` for a build, and `python pipeline/archive.py` to append records. Avoid running a full download on a metered connection.
+
+## What is included
+
+- Overview with statewide regional point selection and custom coordinates. Regional counts, the risk matrix and detailed model analysis remain scoped to East Central Florida. The eight-day ribbon uses county polygon intersections for Volusia, Lake, Seminole, Orange, Osceola, Brevard, Indian River, Okeechobee, St. Lucie and Martin. Map outlooks and warnings can have different valid times.
+- Live operations with radar loops, echo tops, GOES options, IEM ASOS reports, alerts, storm reports, SPC layers, distance measurement, opacity and saved map view. Sources include NOAA, NWS, Iowa Environmental Mesonet, CARTO and OpenStreetMap. Remote tiles and external graphics may be unavailable or restricted by the provider.
+- Environment and Models with a pressure profile, time–height data, hodographs, hourly cross-model comparison, REFS member traces, counts, range and exceedance fractions. Open-Meteo supplies deterministic point guidance and GEFS. Some models or hours lack required fields. Times for these feeds show retrieval, not model initialization. Diagnostics use the CAPE field returned by the provider. STP and SCP are approximations using fixed layers. Profiles without 10 m wind or coverage through 6 km are excluded.
+- REFS from NOAA RRFS ensemble GRIB, sampled at nearest points. The workflow keeps four or five members with at least 90% of requested files each, retries incomplete cycles and refuses to replace a run with a less complete copy of the same cycle. Runs older than 18 hours are suppressed. New installations start with an empty run, plus a historical seed from V1’s December 12, 2026 18Z run paired with IEM reports.
+- Florida diagnostics, links to observed soundings, machine learning graphics, similarity search, and verification. The rolling archive stores 90 days of six-hourly forecast samples, not all hourly fields. It matches available METAR observations within 30 minutes and retries recent gaps for four days. Use verification for exploration. Forecast records are correlated and missing gust reports can bias scores. Thresholds are not warning criteria.
+- Presentation, browser print to PDF, saved notes and dark/light modes. Site preferences and notes are stored in this browser.
+
+## Remaining research and integration
+
+This release does not implement full parcel analysis, independently validated effective-layer parameters, objective sea-breeze collision forecasts, tracks or neighborhood UH, GLM, MESH, rotation tracks, ProbSevere, LightningCast, HREF, calibrated AI consensus or a historical severe-event replay. External ML products remain provider graphics and links. Current verification targets 35 kt station wind only. Analog results compare CAPE and gusts, and run differences compare mean REFS CAPE at matching archived times. There is no general SPC change archive yet. The detailed map and charts use Leaflet and SVG.

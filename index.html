@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Florida Severe Weather Workstation</title>
+  </head>
+  <body class="zoomse">
+    <header class="top">
+      <h1>
+        <svg
+          width="34"
+          height="34"
+          viewBox="0 0 36 36"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="18" cy="18" r="15" />
+          <circle cx="18" cy="18" r="9" />
+          <path d="M18 18L30 5M18 1V7M1 18H7M29 18H35M18 29V35" />
+          <circle cx="18" cy="18" r="2" fill="currentColor" /></svg
+        >Florida Severe Weather Workstation
+      </h1>
+      <div id="clock" class="num"></div>
+      <div class="row nopresent">
+        <button id="bRefresh" title="Reload every feed now">Refresh all</button>
+        <button
+          id="bZoom"
+          aria-pressed="true"
+          title="Crop SPC graphics to the Southeast and show a legend under each"
+        >
+          Southeast zoom
+        </button>
+        <button id="bTheme">Light</button>
+      </div>
+      <button
+        onclick="
+          location.hash = 'brief';
+          setTimeout(() => window.print(), 300);
+        "
+        class="nopresent"
+      >
+        Print / PDF</button
+      ><button id="bPresent">Present brief</button>
+      <div id="feeds" aria-label="Data feed status"></div>
+    </header>
+    <nav class="tabs" id="tabs">
+      <a href="#brief">Overview</a><a href="#live">Live operations</a
+      ><a href="#outlooks">SPC outlooks</a>
+      <a href="#environment">Environment</a><a href="#models">Models</a
+      ><a href="#guidance">AI &amp; analogs</a
+      ><a href="#florida">Florida tools</a
+      ><a href="#verification">Verification</a><a href="#sources">Sources</a>
+    </nav>
+    <main>
+      <div id="status"></div>
+      <section class="view" id="v-models"><div id="models"></div></section>
+      <section class="view" id="v-florida"><div id="florida"></div></section>
+      <section class="view" id="v-verification">
+        <div id="verification"></div>
+      </section>
+
+      <!-- ============ BRIEF ============ -->
+      <section class="view" id="v-brief">
+        <div id="overview"></div>
+        <div class="row sp">
+          <h2>Regional outlook · East Central Florida</h2>
+          <span class="mute small" id="briefStamp"></span>
+        </div>
+        <div
+          id="ribbon"
+          class="mt"
+          aria-label="Highest SPC risk anywhere in east central Florida by day"
+        ></div>
+        <div class="grid g2 mt">
+          <div class="panel">
+            <div class="row sp">
+              <h3>Bottom line</h3>
+              <button id="bCopy" class="nopresent">Copy brief text</button>
+            </div>
+            <ul id="bluf">
+              <li class="mute">Waiting for SPC outlook and alert data…</li>
+            </ul>
+            <div class="nopresent mt">
+              <label for="notes" class="mute small"
+                >Forecaster notes (saved in this browser, shown when
+                presenting)</label
+              >
+              <textarea
+                id="notes"
+                placeholder="Timing, confidence, mission impacts, recommended actions…"
+              ></textarea>
+            </div>
+            <p
+              id="notesShow"
+              style="white-space: pre-wrap; font-size: 1.1em"
+            ></p>
+          </div>
+          <div class="panel">
+            <h3>In effect now in east central Florida</h3>
+            <div class="counts mt" id="counts"></div>
+            <div id="briefAlerts" class="mt small"></div>
+          </div>
+        </div>
+        <div class="panel mt">
+          <div class="row sp">
+            <h3>East Central Florida · select a cell</h3>
+            <span class="mute small"
+              >Days 1–3 show the category; days 4–8 show the severe probability
+              when SPC outlines one (15% or 30%)</span
+            >
+          </div>
+          <div class="tw mt"><table id="matrix"></table></div>
+        </div>
+        <div class="panel mt">
+          <div class="row sp">
+            <h3 id="peakTitle">Peak storm environment</h3>
+            <div class="row">
+              <label class="nopresent"
+                >Model
+                <select id="bModel"></select></label
+              ><span class="mute small"
+                >Computed here from model winds and instability; guidance, not a
+                forecast</span
+              >
+            </div>
+          </div>
+          <div class="tw mt"><table id="peaks"></table></div>
+        </div>
+        <div class="panel mt">
+          <h3>SPC outlook graphics</h3>
+          <div class="shots mt" id="briefShots"></div>
+        </div>
+      </section>
+
+      <!-- ============ LIVE ============ -->
+      <section class="view" id="v-live">
+        <div id="mapwrap">
+          <div>
+            <div id="map"></div>
+            <div class="row mt">
+              <button id="bPlay">Play radar loop</button
+              ><span id="radarStamp" class="num mute"></span>
+              <span class="mute small" id="radarNote"></span>
+            </div>
+          </div>
+          <div>
+            <div class="panel lay">
+              <h3>Map layers</h3>
+              <label
+                >Opacity
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step=".05"
+                  value=".75"
+                  id="opacity"
+              /></label>
+              <label
+                >Loop frames
+                <select id="frames">
+                  <option>10</option>
+                  <option>5</option>
+                  <option>15</option>
+                </select></label
+              >
+              <label
+                ><input type="checkbox" id="county" /> County boundaries</label
+              ><label
+                ><input type="checkbox" id="observations" /> ASOS · IEM (hover
+                for details)</label
+              >
+              <label
+                ><input type="checkbox" id="measure" /> Measure distance</label
+              ><output id="distance"></output>
+              <div class="row">
+                <button id="full">Full screen</button
+                ><button id="save">Save view</button
+                ><button id="restore">Restore</button>
+              </div>
+              <label><input type="checkbox" id="lRadar" checked /> Radar</label>
+              <label
+                >Radar product
+                <select id="lProd"></select
+              ></label>
+              <label
+                ><input type="checkbox" id="lWarn" checked /> Warnings and
+                watches</label
+              >
+              <label
+                ><input type="checkbox" id="lMD" checked /> Mesoscale
+                discussions</label
+              >
+              <label
+                ><input type="checkbox" id="lLSR" checked /> Storm reports, last
+                24 h</label
+              >
+              <label
+                ><input type="checkbox" id="lSites" checked /> Brief
+                locations</label
+              >
+              <label
+                >SPC outlook
+                <select id="lOutlook"></select
+              ></label>
+              <label
+                >Base map
+                <select id="lBase">
+                  <option value="dark">Dark</option>
+                  <option value="light">Light</option>
+                  <option value="voyager">Voyager</option>
+                  <option value="osm">OpenStreetMap</option>
+                </select></label
+              >
+            </div>
+            <div class="panel mt">
+              <div class="row sp">
+                <h3>Active alerts</h3>
+                <span class="row"
+                  ><label class="small"
+                    ><input type="checkbox" id="areaOnly" checked /> East
+                    central Florida only</label
+                  ><label class="small"
+                    ><input type="checkbox" id="convOnly" checked /> Convective
+                    only</label
+                  ></span
+                >
+              </div>
+              <div id="alertlist"></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel mt">
+          <div class="row sp">
+            <h3>Single-site radar loops</h3>
+            <div class="chips" id="radarChips"></div>
+          </div>
+          <div class="shots mt" id="radarShots"></div>
+        </div>
+      </section>
+
+      <!-- ============ OUTLOOKS ============ -->
+      <section class="view" id="v-outlooks">
+        <div class="row">
+          <h2>SPC convective outlooks</h2>
+          <div class="chips" id="olDays"></div>
+        </div>
+        <div class="shots mt" id="olShots"></div>
+        <div class="panel mt">
+          <h3>Days 4–8 at a glance</h3>
+          <div class="shots mt" id="ol48"></div>
+        </div>
+        <div class="panel mt">
+          <h3>Forecast discussions</h3>
+          <p class="mute small">
+            Latest SPC text pulled through the Iowa Environmental Mesonet
+            archive. Local office discussions open at weather.gov.
+          </p>
+          <div id="disc"></div>
+          <p class="small" id="afds"></p>
+        </div>
+      </section>
+
+      <!-- ============ ENVIRONMENT ============ -->
+      <section class="view" id="v-environment">
+        <div id="profiles"></div>
+        <div class="row sp">
+          <h2>Model severe weather environment</h2>
+          <div class="row">
+            <label
+              >Model
+              <select id="eModel"></select></label
+            ><label
+              >Parameter
+              <select id="hParam"></select></label
+            ><span class="mute small" id="envStamp"></span>
+          </div>
+        </div>
+        <div class="panel mt">
+          <div class="row sp">
+            <h3 id="heatTitle">All locations, 7 days</h3>
+            <div class="legend" id="heatLegend"></div>
+          </div>
+          <div id="heat" class="mt"></div>
+          <p class="mute small">
+            Each cell is the 3-hour maximum. Click a row to open that location
+            below. Locations run north to south.
+          </p>
+        </div>
+        <div class="row mt">
+          <h2 id="siteTitle"></h2>
+          <div class="chips" id="siteChips"></div>
+        </div>
+        <div class="grid g2 mt">
+          <div class="panel">
+            <h3>Instability: model CAPE (J/kg)</h3>
+            <div class="chart" id="cCape"></div>
+          </div>
+          <div class="panel">
+            <h3>Bulk shear (kt)</h3>
+            <div class="chart" id="cShear"></div>
+          </div>
+          <div class="panel">
+            <h3>Storm-relative helicity (m²/s²)</h3>
+            <div class="chart" id="cSrh"></div>
+          </div>
+          <div class="panel">
+            <h3>Composite indices</h3>
+            <div class="chart" id="cComp"></div>
+            <p class="mute small">
+              STP and SCP use fixed layers and model CAPE, so they run a little
+              different from SPC's effective-layer versions. SHERBS3 above 1
+              flags high-shear, low-CAPE setups common in Florida's cool season.
+            </p>
+          </div>
+          <div class="panel">
+            <div class="row sp">
+              <h3>Hodograph</h3>
+              <span id="hodoStamp" class="num mute"></span>
+            </div>
+            <input
+              type="range"
+              id="hodoT"
+              min="0"
+              max="167"
+              value="0"
+              style="width: 100%"
+              aria-label="Forecast hour"
+            />
+            <div class="row" style="align-items: flex-start">
+              <div id="hodo" style="flex: 0 0 300px; max-width: 100%"></div>
+              <div
+                id="hodoStats"
+                class="small"
+                style="flex: 1; min-width: 170px"
+              ></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3 id="cmpTitle">By model</h3>
+            <div class="chart" id="cModels"></div>
+            <p class="mute small">
+              HRRR, RRFS, GFS, ECMWF, ICON and the REFS mean are computed
+              separately, never blended. The chart follows the Parameter menu. A
+              model that has not answered is left off.
+            </p>
+          </div>
+          <div class="panel">
+            <h3 id="refsTitle">REFS members</h3>
+            <div class="chart" id="cRefs"></div>
+            <p class="mute small" id="refsNote"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ GUIDANCE ============ -->
+      <section class="view" id="v-guidance">
+        <div id="analogs"></div>
+        <div class="row sp">
+          <h2>Machine-learning and statistical severe guidance</h2>
+          <span class="mute small"
+            >Experimental products hosted by their developers; any of them can
+            be late or offline</span
+          >
+        </div>
+        <div class="range">
+          Short range
+          <span>now to day 2 — storm-scale and convection-allowing models</span>
+        </div>
+        <div class="grid g3" id="mlShort"></div>
+        <div class="shots mt" id="mlShortShots"></div>
+        <div class="range">
+          Medium range
+          <span
+            >days 3–8 — global ensembles and AI weather models,
+            post-processed</span
+          >
+        </div>
+        <div class="row">
+          <span>Compare day</span>
+          <div class="chips" id="cmpDays"></div>
+        </div>
+        <div class="shots mt" id="cmpShots"></div>
+        <div class="shots mt" id="mlMedShots"></div>
+        <div class="grid g3 mt" id="mlMed"></div>
+        <div class="range">
+          Long range <span>week 2 and beyond — environments, not events</span>
+        </div>
+        <div class="grid g2">
+          <div class="panel">
+            <div class="row sp">
+              <h3 id="ensTitle">GEFS ensemble chance of instability</h3>
+              <select id="ensSite"></select>
+            </div>
+            <div class="chart mt" id="cEns"></div>
+            <p class="mute small">
+              Share of GEFS members whose daily maximum CAPE reaches each
+              threshold at the selected location. Instability only: it says
+              nothing about shear or a trigger.
+            </p>
+          </div>
+          <div><div class="shots" id="mlLongShots"></div></div>
+        </div>
+        <div class="grid g3 mt" id="mlLong"></div>
+      </section>
+
+      <!-- ============ SOURCES ============ -->
+      <section class="view" id="v-sources">
+        <h2>Sources and methods</h2>
+        <div class="panel mt" style="max-width: 95ch">
+          <p>
+            REFS and historical summaries come from this repository. Other feeds
+            load in your browser. Notes and preferences stay on this device. If
+            a feed fails, its dot in the header turns red and the affected panel
+            says so.
+          </p>
+          <div id="health"></div>
+          <table id="srcTable"></table>
+          <h3 class="mt">How the computed numbers are made</h3>
+          <p>
+            Area risk tests the SPC outlook polygons against county boundaries
+            from US Atlas for the NWS Melbourne forecast area (Volusia, Lake,
+            Seminole, Orange, Osceola, Brevard, Indian River, Okeechobee, St.
+            Lucie and Martin counties) plus the brief locations. Point model
+            data comes from Open-Meteo, one model at a time: HRRR, RRFS, GFS,
+            ECMWF and ICON are never blended. REFS is different: its members are
+            decoded from NOAA's GRIB files by an hourly GitHub Actions job and
+            the page computes the same indices for each member, then shows the
+            member mean (and the ensemble maximum for updraft helicity). Bulk
+            shear, Bunkers right-mover storm motion, storm-relative helicity,
+            STP, SCP and SHERBS3 are computed in the page from pressure-level
+            winds, heights and temperatures between 1000 and 400 hPa. Treat them
+            as approximations of the SPC mesoanalysis versions.
+          </p>
+          <p class="mute small">
+            Not an official forecast product. Official watches, warnings and
+            outlooks come from the National Weather Service and the Storm
+            Prediction Center.
+          </p>
+        </div>
+      </section>
+    </main>
+    <div id="lightbox"><img alt="" /></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

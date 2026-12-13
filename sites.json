@@ -1,0 +1,86 @@
+[
+  {
+    "id": "DAB",
+    "name": "Daytona Beach",
+    "lat": 29.18,
+    "lon": -81.06
+  },
+  {
+    "id": "LEE",
+    "name": "Leesburg",
+    "lat": 28.81,
+    "lon": -81.87
+  },
+  {
+    "id": "SFB",
+    "name": "Sanford",
+    "lat": 28.78,
+    "lon": -81.24
+  },
+  {
+    "id": "MCO",
+    "name": "Orlando",
+    "lat": 28.54,
+    "lon": -81.38
+  },
+  {
+    "id": "ISM",
+    "name": "Kissimmee",
+    "lat": 28.29,
+    "lon": -81.41
+  },
+  {
+    "id": "TIX",
+    "name": "Titusville",
+    "lat": 28.61,
+    "lon": -80.81
+  },
+  {
+    "id": "TTS",
+    "name": "Kennedy Space Center",
+    "lat": 28.61,
+    "lon": -80.69
+  },
+  {
+    "id": "XMR",
+    "name": "Cape Canaveral SFS",
+    "lat": 28.49,
+    "lon": -80.58
+  },
+  {
+    "id": "COF",
+    "name": "Patrick SFB",
+    "lat": 28.24,
+    "lon": -80.61
+  },
+  {
+    "id": "MLB",
+    "name": "Melbourne",
+    "lat": 28.1,
+    "lon": -80.65
+  },
+  {
+    "id": "VRB",
+    "name": "Vero Beach",
+    "lat": 27.65,
+    "lon": -80.42
+  },
+  {
+    "id": "FPR",
+    "name": "Fort Pierce",
+    "lat": 27.5,
+    "lon": -80.37
+  },
+  {
+    "id": "OBE",
+    "name": "Okeechobee",
+    "lat": 27.26,
+    "lon": -80.85
+  },
+  {
+    "id": "SUA",
+    "name": "Stuart",
+    "lat": 27.18,
+    "lon": -80.24
+  }
+]
